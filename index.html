@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Italienisch für Anfänger – Version 1.0</title>
+<style>
+:root {
+  --bg:#ffffff;
+  --circle-border:#90EE90;
+  --text-green:#006400;
+  --btn-green:#009246;
+  --btn-red:#CE2B37;
+  --muted:#666;
+  --shadow:0 10px 30px rgba(0,0,0,0.06);
+}
+html,body {
+  height:100%;
+  margin:0;
+}
+body {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--bg);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  padding:20px;
+}
+.wrap {
+  width:100%;
+  max-width:520px;
+  text-align:center;
+}
+h1 {
+  font-size:clamp(24px,5vw,36px);
+  font-weight:800;
+  color:var(--text-green);
+  margin-bottom:4px;
+}
+.version {
+  font-size:clamp(14px,3vw,18px);
+  font-weight:400;
+  color:#333;
+}
+.flag {
+  display:inline-block;
+  width:36px;
+  height:24px;
+  background:url('https://flagcdn.com/it.svg') center/cover no-repeat;
+  border:1px solid #ccc;
+  margin-left:8px;
+  vertical-align:middle;
+}
+.circle-wrap {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:12px;
+}
+.circle {
+  width:min(90vw,420px);
+  height:min(90vw,420px);
+  border-radius:50%;
+  background:#fff;
+  border:6px solid var(--circle-border);
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:6vw;
+  box-sizing:border-box;
+  user-select:none;
+  touch-action:manipulation;
+}
+.word {
+  font-size:clamp(36px,9vw,70px);
+  font-weight:700;
+  color:var(--text-green);
+}
+.meaning {
+  margin-top:14px;
+  font-size:clamp(18px,5vw,28px);
+  color:#333;
+  text-align:center;
+}
+button {
+  border:0;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  color:#fff;
+  font-size:16px;
+}
+#pick { background:var(--btn-green); flex:1; min-width:100px; }
+#snapshot { background:var(--btn-red); flex:1; min-width:100px; }
+#speak { background:var(--btn-green); flex:1; min-width:100px; }
+.controls {
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin-top:18px;
+  flex-wrap:wrap;
+}
+.hint {
+  margin-top:10px;
+  color:var(--muted);
+  font-size:14px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .circle { transition:transform .18s ease,box-shadow .18s ease; }
+  .circle:active { transform:scale(.98); }
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Italienisch für Anfänger <span class="flag" title="Italien"></span></h1>
+    <div class="version">Version 1.0</div>
+
+    <div class="circle-wrap">
+      <div id="circle" class="circle" title="Tippe hier für neuen Ausdruck">
+        <div id="word" class="word">Benvenuto!</div>
+        <div id="meaning" class="meaning">Willkommen!</div>
+      </div>
+    </div>
+
+    <div class="controls" role="group" aria-label="Steuerung">
+      <button id="pick">Neu</button>
+      <button id="snapshot">Snapshot</button>
+      <button id="speak" aria-label="Redewendung auf Italienisch vorlesen">🔊 Vorlesen</button>
+    </div>
+
+    <div class="hint">Tippe auf den Kreis oder „Neu“, um eine neue Redewendung zu ziehen.</div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const items = [
+  {it:"Benvenuto!", de:"Willkommen!"},
+  {it:"Ciao!", de:"Hallo!"},
+  {it:"Buongiorno!", de:"Guten Morgen!"},
+  {it:"Buon pomeriggio!", de:"Guten Nachmittag!"},
+  {it:"Buonasera!", de:"Guten Abend!"},
+  {it:"Buonanotte!", de:"Gute Nacht!"},
+  {it:"Come stai?", de:"Wie geht es dir?"},
+  {it:"Sto bene, grazie.", de:"Mir geht es gut, danke."},
+  {it:"E tu?", de:"Und dir?"},
+  {it:"Come ti chiami?", de:"Wie heißt du?"},
+  {it:"Mi chiamo ...", de:"Ich heiße ..."},
+  {it:"Piacere di conoscerti.", de:"Schön, dich kennenzulernen."},
+  {it:"Arrivederci!", de:"Auf Wiedersehen!"},
+  {it:"A presto!", de:"Bis bald!"},
+  {it:"A domani!", de:"Bis morgen!"},
+  {it:"Grazie!", de:"Danke!"},
+  {it:"Grazie mille!", de:"Vielen Dank!"},
+  {it:"Prego!", de:"Bitte! / Gern geschehen!"},
+  {it:"Per favore.", de:"Bitte."},
+  {it:"Mi scusi!", de:"Entschuldigen Sie!"},
+  {it:"Scusa!", de:"Entschuldige!"},
+  {it:"Mi dispiace.", de:"Es tut mir leid."},
+  {it:"Va bene.", de:"In Ordnung."},
+  {it:"Nessun problema.", de:"Kein Problem."},
+  {it:"Certo.", de:"Natürlich."},
+  {it:"Forse.", de:"Vielleicht."},
+  {it:"Non lo so.", de:"Ich weiß nicht."},
+  {it:"Capisco.", de:"Ich verstehe."},
+  {it:"Non capisco.", de:"Ich verstehe nicht."},
+  {it:"Puoi aiutarmi?", de:"Kannst du mir helfen?"},
+  {it:"Dove sei?", de:"Wo bist du?"},
+  {it:"Da dove vieni?", de:"Woher kommst du?"},
+  {it:"Vengo dalla Germania.", de:"Ich komme aus Deutschland."},
+  {it:"Quanti anni hai?", de:"Wie alt bist du?"},
+  {it:"Ho vent'anni.", de:"Ich bin zwanzig Jahre alt."},
+  {it:"Che ore sono?", de:"Wie spät ist es?"},
+  {it:"È l’una.", de:"Es ist ein Uhr."},
+  {it:"Sono le cinque.", de:"Es ist fünf Uhr."},
+  {it:"Buona giornata!", de:"Einen schönen Tag!"},
+  {it:"Buona fortuna!", de:"Viel Glück!"},
+  {it:"Tanti auguri!", de:"Herzlichen Glückwunsch!"},
+  {it:"Buon compleanno!", de:"Alles Gute zum Geburtstag!"},
+  {it:"Salute!", de:"Prost!"},
+  {it:"Buon appetito!", de:"Guten Appetit!"},
+  {it:"Andiamo!", de:"Los geht’s!"},
+  {it:"Vieni qui!", de:"Komm her!"},
+  {it:"Aspetta un momento.", de:"Warte einen Moment."},
+  {it:"Siediti, per favore.", de:"Setz dich bitte."},
+  {it:"Alzati!", de:"Steh auf!"},
+  {it:"Ascolta!", de:"Hör zu!"},
+  {it:"Guarda!", de:"Schau!"},
+  {it:"Attento!", de:"Achtung!"},
+  {it:"Aiuto!", de:"Hilfe!"},
+  {it:"Chiama la polizia!", de:"Rufen Sie die Polizei!"},
+  {it:"Ho bisogno di un medico.", de:"Ich brauche einen Arzt."},
+  {it:"Dove si trova il bagno?", de:"Wo ist die Toilette?"},
+  {it:"Dov'è la stazione?", de:"Wo ist der Bahnhof?"},
+  {it:"Gira a sinistra.", de:"Biege links ab."},
+  {it:"Gira a destra.", de:"Biege rechts ab."},
+  {it:"Vai dritto.", de:"Geh geradeaus."},
+  {it:"Fermati hier.", de:"Halt hier."},
+  {it:"Quanto costa?", de:"Wie viel kostet das?"},
+  {it:"È troppo caro!", de:"Zu teuer!"},
+  {it:"Lo prendo.", de:"Ich nehme es."},
+  {it:"Mi piace.", de:"Das gefällt mir."},
+  {it:"Ti amo.", de:"Ich liebe dich."},
+  {it:"Non preoccuparti.", de:"Mach dir keine Sorgen."},
+  {it:"È giusto.", de:"Das ist richtig."},
+  {it:"È sbagliato.", de:"Das ist falsch."},
+  {it:"Va tutto bene.", de:"Alles ist gut."},
+  {it:"Divertiti!", de:"Viel Spaß!"},
+  {it:"Ci vediamo dopo!", de:"Bis später!"},
+  {it:"Ci vediamo presto!", de:"Bis bald!"},
+  {it:"Posso aiutarti?", de:"Kann ich dir helfen?"},
+  {it:"Sì, grazie.", de:"Ja, danke."},
+  {it:"No, grazie.", de:"Nein, danke."},
+  {it:"Che bello!", de:"Wie schön!"},
+  {it:"Fantastico!", de:"Großartig!"},
+  {it:"Perfetto!", de:"Perfekt!"},
+  {it:"Andrà tutto bene.", de:"Alles wird gut."}
+];
+
+const wordEl = document.getElementById('word');
+const meaningEl = document.getElementById('meaning');
+const circle = document.getElementById('circle');
+
+function pickRandom() {
+  const item = items[Math.floor(Math.random() * items.length)];
+  wordEl.textContent = item.it;
+  meaningEl.textContent = item.de;
+}
+document.getElementById('pick').addEventListener('click', pickRandom);
+circle.addEventListener('click', pickRandom);
+
+// Snapshot
+document.getElementById('snapshot').addEventListener('click', () => {
+  html2canvas(circle, {backgroundColor:"#fff"}).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'italienisch_snapshot.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+});
+
+// Sprachfunktion
+let voices = [];
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak() {
+  const utterance = new SpeechSynthesisUtterance(wordEl.textContent);
+  utterance.lang = 'it-IT';
+  const italianVoice = voices.find(v => v.lang.startsWith('it')) || voices[0];
+  if (italianVoice) utterance.voice = italianVoice;
+  speechSynthesis.speak(utterance);
+}
+document.getElementById('speak').addEventListener('click', speak);
+</script>
+</body>
+</html>
